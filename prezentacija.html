@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analiza migracija ptica — KT1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e1a20;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#17303a}
+#stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:center}
+section{position:absolute;inset:0;background:#f7f5ef;padding:56px 72px;display:none;flex-direction:column}
+section.active{display:flex}
+h1{font-size:58px;line-height:1.12;letter-spacing:-.5px}
+h2{font-size:36px;margin-bottom:28px;padding-bottom:12px;border-bottom:4px solid #d9822b}
+h3{font-size:23px;margin-bottom:12px;color:#1f6f78}
+p,li{font-size:21px;line-height:1.45}
+ul{padding-left:24px}
+li{margin-bottom:10px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:#e6e2d6;padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+a{color:#1f6f78}
+.dark{background:#17303a;color:#f7f5ef;justify-content:center}
+.dark a{color:#8fd0d6}
+.dark .sub{color:#f2b36b;font-size:25px;margin:22px 0 48px;max-width:1000px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.card{background:#fff;border-radius:12px;padding:24px 28px;border-top:5px solid #1f6f78}
+.card p,.card li{font-size:19px}
+.role{color:#6b7b80;margin-bottom:12px}
+.note{margin-top:24px;background:#fbe9d3;border-radius:10px;padding:16px 22px;font-size:19px}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:13px 16px;border-bottom:1px solid #d8d3c4;font-size:20px;line-height:1.35}
+th{color:#1f6f78}
+td:first-child code{white-space:nowrap}
+.q{list-style:none;padding:0}
+.q li{display:flex;gap:16px;align-items:center;background:#fff;border-radius:10px;padding:12px 18px;margin-bottom:12px;font-size:20px}
+.q b{flex:none;width:36px;height:36px;border-radius:50%;background:#1f6f78;color:#fff;display:grid;place-items:center;font-size:17px}
+.q span{flex:1}
+.q em{flex:none;font-style:normal;font-size:15px;font-weight:600;padding:3px 10px;border-radius:20px;background:#e3f0f1;color:#1f6f78}
+.q em.n{background:#fbe9d3;color:#9a5410}
+.flow{display:flex;align-items:stretch;gap:10px;margin-bottom:24px}
+.flow div{flex:1;background:#fff;border:2px solid #1f6f78;border-radius:10px;padding:18px 12px;text-align:center;font-size:19px}
+.flow div b{display:block;margin-bottom:6px}
+.flow i{align-self:center;font-style:normal;font-size:26px;color:#d9822b}
+#num{position:fixed;right:16px;bottom:12px;color:#9fb2b8;font-size:14px}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:#d9822b;transition:width .2s}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #stage{position:static;transform:none!important;height:auto}
+  section{display:flex;position:relative;height:720px;break-after:page}
+  #num,#bar{display:none}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="dark">
+  <h1>Analiza migracija ptica<br>(iNaturalist + eBird)</h1>
+  <p class="sub">Bird Migration Analytics: Historical Bird Observation Patterns (iNaturalist) and Real-Time Sighting Monitoring (eBird)</p>
+  <p><strong>Marko Mihajlović</strong>, E2 110/2026</p>
+  <p>Arhitektura sistema velikih skupova podataka (ASVSP) · KT1 – Specifikacija projekta</p>
+</section>
+
+<section>
+  <h2>Domen i motivacija</h2>
+  <p style="margin-bottom:28px">Veliki deo podataka o tome gde se i kada pojavljuju ptice beleže obični ljudi preko aplikacija <strong>iNaturalist</strong> i <strong>eBird</strong>. Svako osmatranje ima <strong>vrstu, datum i GPS lokaciju</strong>.</p>
+  <h3>Zašto je tema zanimljiva</h3>
+  <ul>
+    <li><strong>Klimatske promene:</strong> mnoge vrste dolaze ranije nego pre, što se vidi iz podataka kroz godine.</li>
+    <li><strong>Zaštita prirode:</strong> retka vrsta na neočekivanom mestu je bitna informacija, i za zaštitu i za posmatrače ptica.</li>
+    <li><strong>Obim i dinamika:</strong> iNaturalist arhiva ima oko 36 GB, a na eBird nova osmatranja stižu stalno – pogodno za paketnu i real-time obradu.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Persone</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Jelena Marković</h3>
+      <p class="role">Ornitolog u zavodu za zaštitu prirode</p>
+      <ul>
+        <li>Vodi program monitoringa migratornih vrsta i piše godišnje izveštaje</li>
+        <li>Prati promene vremena dolaska i odlaska ptica</li>
+        <li>Zanima je koje vrste opadaju i da li se pomeraju ka severu</li>
+        <li>Želi odmah da sazna za neočekivanu pojavu retke ili ugrožene vrste</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top-color:#d9822b">
+      <h3>Nikola Petrović</h3>
+      <p class="role">Organizator birdwatching tura</p>
+      <ul>
+        <li>Vodi malu agenciju za posmatrače ptica i fotografe</li>
+        <li>Klijenti imaju spisak vrsta koje žele da vide</li>
+        <li>Bitno mu je gde i kada su šanse najveće</li>
+        <li>Tokom ture prati nove pojave i najaktivnije lokacije, da bi menjao rutu</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Ciljevi</h2>
+  <ul class="q">
+    <li><b>1</b><span>Data lakehouse sa medaljonskom arhitekturom (raw, transformisana i curated zona) za istorijska osmatranja</span></li>
+    <li><b>2</b><span>Paketna obrada: sezonalnost, trendovi, najbolje lokacije, raznovrsnost vrsta, promene u vremenu migracija</span></li>
+    <li><b>3</b><span>Praćenje eBird osmatranja u realnom vremenu i poređenje sa istorijom radi uočavanja neuobičajenih pojava</span></li>
+    <li><b>4</b><span>Prikaz rezultata kroz dashboard u BI alatu</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Paketni skup: iNaturalist Open Data</h2>
+  <p style="margin-bottom:14px"><a href="https://registry.opendata.aws/inaturalist-open-data/">registry.opendata.aws/inaturalist-open-data</a> · oko 36 GB · preuzimanje bez naloga · CSV (tab separated)</p>
+  <p style="margin-bottom:18px"><code>https://inaturalist-open-data.s3.amazonaws.com/metadata/inaturalist-open-data-latest.tar.gz</code></p>
+  <table>
+    <tr><th>Fajl</th><th>Sadržaj</th></tr>
+    <tr><td><code>observations.csv</code></td><td>observation_uuid, observer_id, latitude, longitude, positional_accuracy, taxon_id, quality_grade, observed_on</td></tr>
+    <tr><td><code>taxa.csv</code></td><td>taxon_id, ancestry, rank_level, rank, name, active</td></tr>
+    <tr><td><code>observers.csv</code></td><td>observer_id, login, name</td></tr>
+    <tr><td><code>photos.csv</code></td><td>podaci o fotografijama uz osmatranja</td></tr>
+  </table>
+  <div class="note"><strong>Filtriranje:</strong> samo ptice (klasa Aves) sa ocenom <code>research</code> – i dalje desetine miliona zapisa.<br><strong>Obogaćivanje:</strong> država/region iz koordinata; godina, nedelja, sezona; red, porodica i rod iz polja <code>ancestry</code>.</div>
+</section>
+
+<section>
+  <h2>Tok podataka: eBird API 2.0</h2>
+  <p style="margin-bottom:22px"><a href="https://documenter.getpostman.com/view/664302/S1ENwy59">Dokumentacija</a> · besplatan <a href="https://ebird.org/api/keygen">API ključ</a> · periodično dovlačenje (na par minuta) i slanje u Kafku</p>
+  <table>
+    <tr><th>Endpoint</th><th>Podaci</th></tr>
+    <tr><td><code>/v2/data/obs/{regionCode}/recent</code></td><td>najnovija osmatranja u regionu</td></tr>
+    <tr><td><code>/v2/data/obs/{regionCode}/recent/notable</code></td><td>retka / značajna osmatranja</td></tr>
+    <tr><td><code>/v2/ref/hotspot/{regionCode}</code></td><td>spisak hotspot lokacija</td></tr>
+  </table>
+  <h3 style="margin-top:28px">Primer polja jednog zapisa</h3>
+  <p><code>speciesCode, comName, sciName, locId, locName, obsDt, howMany, lat, lng, obsValid, obsReviewed, subId</code></p>
+</section>
+
+<section>
+  <h2>Povezivanje skupova</h2>
+  <div class="cols" style="margin-bottom:32px">
+    <div class="card"><h3>iNaturalist</h3><p>Izvor: iNaturalist<br>CSV tabele sa pojedinačnim osmatranjima<br>Istorijski, paketni podaci</p></div>
+    <div class="card" style="border-top-color:#d9822b"><h3>eBird</h3><p>Izvor: Cornell Lab of Ornithology<br>JSON sa brojem jedinki i hotspot lokacijama<br>Podaci u realnom vremenu</p></div>
+  </div>
+  <h3>Veze</h3>
+  <ul>
+    <li><strong>Naučni naziv vrste:</strong> <code>sciName</code> ↔ <code>taxa.name</code></li>
+    <li><strong>Lokacija</strong> osmatranja</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Pitanja za paketnu obradu (1/3)</h2>
+  <ul class="q">
+    <li><b>1</b><span>Da li ptice na proleće dolaze ranije? Prvo osmatranje u godini po regionu za najčešće migratorne vrste, u poređenju sa prethodnim godinama.</span><em>Jelena</em></li>
+    <li><b>2</b><span>Koje vrste imaju najveći pad ili rast broja osmatranja u poslednjih 10 godina, uz rast ukupnog broja osmatranja?</span><em>Jelena</em></li>
+    <li><b>3</b><span>U kojim nedeljama u godini je najveća šansa da se vidi određena vrsta?</span><em class="n">Nikola</em></li>
+    <li><b>4</b><span>Top 10 lokacija (ćelije oko 10×10 km) po broju različitih vrsta za svako godišnje doba?</span><em class="n">Nikola</em></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Pitanja za paketnu obradu (2/3)</h2>
+  <ul class="q">
+    <li><b>5</b><span>Koje vrste su retke u nekom regionu (manje od 1% osmatranja), ali se ipak pojavljuju svake godine?</span><em class="n">Nikola</em></li>
+    <li><b>6</b><span>Da li se areal nekih vrsta pomera ka severu (prosečna geografska širina kroz godine)?</span><em>Jelena</em></li>
+    <li><b>7</b><span>Koje porodice ptica imaju najveći udeo u osmatranjima po regionu i kako se to menjalo?</span><em>Jelena</em></li>
+    <li><b>8</b><span>Ko su najaktivniji posmatrači po regionu i koliki deo ukupnih osmatranja čine?</span><em>Jelena</em><em class="n">Nikola</em></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Pitanja za paketnu obradu (3/3)</h2>
+  <ul class="q">
+    <li><b>9</b><span>Koliko traje jesenja migracija pojedinih vrsta (period između 10. i 90. percentila datuma osmatranja)?</span><em>Jelena</em><em class="n">Nikola</em></li>
+    <li><b>10</b><span>Koje vrste se najčešće viđaju zajedno, na istoj lokaciji i istog dana?</span><em class="n">Nikola</em></li>
+    <li><b>11</b><span>Kako se kvalitet podataka (udeo <code>research</code> osmatranja, preciznost lokacije) razlikuje po regionima i godinama?</span><em>Jelena</em></li>
+    <li><b>12</b><span>U kojim mesecima se po regionu vidi najviše različitih vrsta i kako raste broj viđenih vrsta kroz godinu?</span><em class="n">Nikola</em></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Pitanja za obradu u realnom vremenu</h2>
+  <ul class="q">
+    <li><b>1</b><span>Da li je upravo osmotrena vrsta neuobičajena za region i doba godine (prema iNaturalist istoriji)?</span><em>Jelena</em></li>
+    <li><b>2</b><span>Broj različitih vrsta i jedinki po regionu u poslednjih 30 min (ažuriranje na 5 min)?</span><em class="n">Nikola</em></li>
+    <li><b>3</b><span>Koji hotspotovi su najaktivniji po broju osmatranja i vrsta u poslednjih sat vremena?</span><em class="n">Nikola</em></li>
+    <li><b>4</b><span>Da li se ista retka vrsta javlja na više lokacija (npr. 3+ u roku od 2 h) – mogući talas migracije?</span><em>Jelena</em></li>
+    <li><b>5</b><span>Koliko se trenutni broj osmatranja vrste razlikuje od istorijskog proseka za istu nedelju?</span><em>Jelena</em><em class="n">Nikola</em></li>
+    <li><b>6</b><span>Koje vrste sa liste klijenata su viđene blizu lokacije ture u poslednja 2 sata?</span><em class="n">Nikola</em></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Plan za KT2: okruženje u Docker Compose-u</h2>
+  <h3>Paketna obrada</h3>
+  <div class="flow">
+    <div><b>Izvor</b>iNaturalist CSV</div><i>→</i>
+    <div><b>Skladište</b>HDFS ili MinIO</div><i>→</i>
+    <div><b>Obrada</b>Spark</div><i>→</i>
+    <div><b>Rezultati</b>PostgreSQL ili Elasticsearch</div><i>→</i>
+    <div><b>Vizualizacija</b>Metabase ili Superset</div>
+  </div>
+  <h3>Obrada tokova</h3>
+  <div class="flow">
+    <div><b>Izvor</b>eBird API</div><i>→</i>
+    <div><b>Poruke</b>Kafka</div><i>→</i>
+    <div><b>Obrada</b>Spark Structured Streaming ili Flink</div><i>→</i>
+    <div><b>Rezultati</b>PostgreSQL ili Elasticsearch</div><i>→</i>
+    <div><b>Vizualizacija</b>Metabase ili Superset</div>
+  </div>
+  <div class="note"><strong>Orkestracija:</strong> Airflow</div>
+</section>
+
+<section>
+  <h2>Plan za KT3</h2>
+  <ul class="q">
+    <li><b>1</b><span>Implementacija upita za paketnu i real-time obradu</span></li>
+    <li><b>2</b><span>Vizualizacija rezultata</span></li>
+    <li><b>3</b><span>Automatsko pokretanje obrade</span></li>
+  </ul>
+</section>
+
+<section class="dark" style="align-items:center;text-align:center">
+  <h1>Hvala na pažnji!</h1>
+  <p class="sub">Pitanja?</p>
+</section>
+
+</div>
+<div id="num"></div>
+<div id="bar"></div>
+<script>
+const stage = document.getElementById('stage');
+const slides = [...stage.querySelectorAll('section')];
+let cur = 0;
+function show(n){
+  cur = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  document.getElementById('num').textContent = `${cur + 1} / ${slides.length}`;
+  document.getElementById('bar').style.width = `${(cur + 1) / slides.length * 100}%`;
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+function fit(){
+  stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1280, innerHeight / 720)})`;
+}
+addEventListener('keydown', e => {
+  if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener('click', e => { if (!e.target.closest('a')) show(cur + (e.clientX < innerWidth / 3 ? -1 : 1)); });
+addEventListener('resize', fit);
+addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
+fit();
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
